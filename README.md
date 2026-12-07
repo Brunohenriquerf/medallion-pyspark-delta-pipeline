@@ -15,12 +15,12 @@ Designed with production patterns used in **Azure Databricks** & **Azure Data Fa
 
 ```mermaid
 flowchart LR
-    API["Frankfurter FX API\n(Public REST)"] -->|Incremental Watermark\n+ Retry/Backoff| BRZ["Bronze Layer\nRaw JSON + Metadata\n(partitioned by ingest_date)"]
-    BRZ -->|PySpark Schema Enforcement\n+ ROW_NUMBER() Dedup\n+ Delta MERGE INTO| SLV["Silver Layer\nDelta Table: fx_rates\n(Idempotent Upsert)"]
-    SLV -->|Data Quality Gate\nNulls · Uniqueness · Range| DQ{"DQ Checks\nPass?"}
-    DQ -->|Yes| GLD["Gold Layer (Delta Star Schema)\ndim_currency · dim_date · fact_fx_rates\n(7d/30d MA & Volatility)"]
-    DQ -->|No| FAIL["Fail Fast\nStructured DQ Report"]
-    GLD --> BI["BI / Analytics\n(Power BI / SQL / Databricks SQL)"]
+    API["Frankfurter FX API<br/>Public REST"] -->|"Incremental Watermark<br/>Retry & Backoff"| BRZ["Bronze Layer<br/>Raw JSONL + Metadata<br/>Partitioned by ingest_date"]
+    BRZ -->|"PySpark Schema Enforcement<br/>ROW_NUMBER Dedup + Delta MERGE"| SLV["Silver Layer<br/>Delta Table: fx_rates<br/>Idempotent Upsert"]
+    SLV -->|"Data Quality Gate<br/>Nulls, Uniqueness, Range"| DQ{"DQ Checks<br/>Pass?"}
+    DQ -->|"Yes"| GLD["Gold Layer: Star Schema<br/>dim_currency, dim_date, fact_fx_rates<br/>7d/30d MA & Volatility"]
+    DQ -->|"No"| FAIL["Fail Fast<br/>Structured DQ Report"]
+    GLD --> BI["BI / Analytics<br/>Power BI / Databricks SQL"]
 ```
 
 ---
